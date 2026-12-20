@@ -1,59 +1,37 @@
-Blahaj 1.5.0 - Settings Page Version
-====================================
+Blahaj Loot Bags - Settings Page Guide
+======================================
 
-This update removes the Blahaj Customizer (the F6 menu) and moves all bag
-options onto PDML's own settings page. Install it on top of 1.4.0.
+How the Blahaj settings page works, how to edit it, and how BP_Blahaj
+applies it to the bags.
 
 
-WHAT CHANGES
-------------
+OVERVIEW
+--------
 
-Removed:
-- The Customizer menu, its live preview, saved swatches and settings popup
+In game, under Settings > Mods > Blahaj, each bag type has:
 
-Kept:
-- All 14 finishes (including Kawaii and Celeste)
-- Heart and Starry eyes, set per bag
-- The dropped-bag size fix
-
-New, in game under Settings > Mods > Blahaj, each bag type has:
 - Finish        - the 14 patterns
 - Plush Color   - Bag Default, 16 named colors, or Custom Color
 - Custom Color  - PDML's color picker (has a hex box and paste button)
 - Eyes          - None, Heart or Starry
 
-Changes show up as soon as you leave the settings page.
+Bag types: Standard, Validated, Dyed, Blue, Orange, Yellow, Thermite and
+Degrading.
 
-Note: looks saved in the old Customizer do not carry over.
-
-
-HOW TO INSTALL THE UPDATE
--------------------------
-
-1. Close the Unreal editor.
-2. Open PowerShell in this folder.
-3. Run:
-
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\Apply-Blahaj-Settings.ps1
-
-4. When it says Done, open the editor and package Blahaj with CrimeFactory.
-
-The script also tidies up:
-- Deletes the old leftover folder Content > Mods > Blahaj, but only the
-  assets nothing else uses. Anything still in use is kept and listed.
-- Deletes Mods\Blahaj\Saved (old packaging output). CrimeFactory makes
-  it again when you package.
-
-The script backs up Mods\Blahaj first. If anything fails, it puts your
-files back automatically.
+Changes show on the bags within a quarter of a second.
 
 
 =====================================================================
 WHERE TO FIND THE FILES
 =====================================================================
 
-The mod is a plugin, and the Content Browser hides plugin folders until
-you turn them on.
+The mod has two sets of files.
+
+
+1. The mod plugin
+-----------------
+
+The Content Browser hides plugin folders until you turn them on:
 
 1. In the Content Browser, click Settings (top right of the browser).
 2. Tick Show Plugin Content.
@@ -65,18 +43,31 @@ Inside you'll find:
    DA_Blahaj    the settings page (and the mod's name, version, actors)
    BP_Blahaj    the mod actor that applies the settings to the bags
    PAL_Blahaj   the list of assets that get packaged
-   Materials    the bag materials and patterns
+   Materials    the 8 bag materials, MPC_BlahajLootDetail and the
+                pattern textures
 
-Do NOT use the folder at Content > Mods > Blahaj. It is an old leftover
-from when the shark was first imported, and the mod doesn't use it.
 
-The CONFIG button in CrimeFactory opens Mod Properties (name, version,
-links). It does not show the settings page. For that, open DA_Blahaj
-and expand Settings.
+2. The shark model (game overrides)
+-----------------------------------
 
-If a save fails with "Error Code 32" in the Output Log, another program
-has the file open. Close the editor, end any UnrealEditor or
-UnrealEditor-Cmd processes in Task Manager, and try again.
+The shark replaces the game's own money bag, so it sits at the game's
+own paths in the Content folder:
+
+   Content > Gameplay > Player > Props > Moneybag_01 > Meshes
+      SK_MoneyBag_01_PD3         the bag you carry
+      SK_MoneyBag_01_World_PD3   the bag when it's dropped
+      MoneyBag_01_PD3            the static bag (secured)
+
+   Content > Gameplay > Player > Props > Moneybag_01 > Component
+      MI_MoneyBag_PD3 and 7 more  one material per bag type; each
+                                  points to its Blahaj finish material
+
+   Content > DLCs > 00003-DLCHALLOW > Gameplay > Player > Props >
+   Moneybag_01 > Meshes
+      SK_MoneyBag_FP             the first-person bag
+
+These keep the game's names on purpose. That's how the game ends up
+showing the shark instead of the duffel bag.
 
 
 =====================================================================
@@ -160,9 +151,8 @@ Add a new preset color
 2. In DA_Blahaj, add the color's name to every bag's Plush Color
    Choices, right before "Custom Color". Custom Color must stay last.
 3. In BP_Blahaj, go to the ApplyBag event and change two numbers:
-   - Clamp node, Max: number of presets minus 1   (now 15)
-   - The == node that checks for Custom Color:
-     number of presets plus 1                     (now 17)
+   - "Keep In List" (Clamp), Max: number of presets minus 1   (now 15)
+   - "Is Custom Color" (Equal), B: number of presets plus 1    (now 17)
    With 17 presets these become 16 and 18.
 4. Compile and Save both assets.
 
@@ -181,8 +171,70 @@ Change a bag's default plush color
 Add a new finish
 ----------------
 
-This is more than a menu change. Each finish number is drawn by the
-bag materials, so a new finish also needs material work.
+A finish is drawn by the bag materials, not by BP_Blahaj. BP_Blahaj
+only sends the finish number (0 to 13 today). So a new finish needs:
+a pattern texture, a change in each bag material, and a new menu
+option. BP_Blahaj needs no changes.
+
+The new finish will be number 14, because it goes at the end of the
+list.
+
+1. Make the pattern texture.
+   - A square image that tiles cleanly (the left edge continues into
+     the right edge, the top into the bottom). 1024 x 1024 or
+     2048 x 2048 works well. Save it as PNG.
+   - Bright, flat colors work best. The material adds the shading.
+
+2. Import it.
+   - In the Content Browser go to Plugins > Blahaj > Materials >
+     Patterns and drag the PNG in.
+   - Name it T_Blahaj_<Name>, for example T_Blahaj_Galaxy.
+   - Open it and check that sRGB is ticked. Save.
+
+3. Learn how one existing finish is wired.
+   - Open Plugins > Blahaj > Materials > M_BlahajDetailFinish_Standard.
+   - Find the Collection Parameter node that reads StandardFinish from
+     MPC_BlahajLootDetail. That number is the player's finish choice.
+   - Follow its wire. You'll see it being compared with each finish
+     number, and each comparison picks that finish's pattern.
+   - Pick one texture-based finish, for example Spectrum (number 7)
+     with T_Blahaj_Spectrum, and trace its whole path: its Texture
+     Sample, the UV scale feeding the Texture Sample, and the node that
+     switches it on when the finish number is 7.
+
+4. Add the new finish to the material.
+   - Select the nodes for that existing finish (Texture Sample, its UV
+     math and its "is the number 7?" check) and copy them (Ctrl+C,
+     Ctrl+V).
+   - In the copy, set the Texture Sample to your new texture.
+   - Change the number in the copied check from 7 to 14.
+   - Wire the copy into the chain the same way the original is wired,
+     so that finish 14 picks your texture.
+   - To make the pattern bigger or smaller on the shark, change the
+     number the UVs are multiplied by (higher = smaller, more
+     repeats).
+   - Click Apply, then Save.
+
+5. Repeat step 4 in the other 7 bag materials.
+   They're built the same way. The only difference is the parameter
+   name they read (ValidatedFinish, DyedFinish and so on). You can
+   copy your new nodes from the Standard material and paste them into
+   each of the others, then wire them in.
+
+6. Make sure it gets packaged.
+   Open PAL_Blahaj and add the new texture to its Explicit Assets
+   list. Save.
+
+7. Add the menu option.
+   In DA_Blahaj, open each bag group's Finish row and add the new name
+   at the END of Choices (so it's number 14). Do this in all 8 groups.
+   Save.
+
+8. Package with CrimeFactory and test the new finish on a bag.
+
+Tip: if the pattern looks stretched or upside down on part of the
+shark, look at how Kawaii or Celeste is wired in the material. They use
+extra UV math to fix the same problem.
 
 
 =====================================================================
@@ -209,10 +261,6 @@ A PDML settings page is made of two parts that work together:
 They are connected by each row's Unique ID. DA_Blahaj creates a row
 called, for example, BlahajStandardFinish. BP_Blahaj asks PDML for the
 value of BlahajStandardFinish.
-
-The update script filled in DA_Blahaj automatically, but it only filled
-in the same fields you can see and edit yourself in the editor.
-
 
 What PDML gives you
 -------------------
@@ -327,7 +375,8 @@ Naming rules to remember
 - Keys:             Standard, Validated, Dyed, Blue, Orange, Yellow,
                     Thermite, Degrading
 
-BP_Blahaj builds these same names in ApplyBag (see Part 4B below), so a typo in either place means that setting does nothing.
+BP_Blahaj builds these same names in ApplyBag (see "ApplyBag, Step 2"
+below), so a typo in either place means that setting does nothing.
 
 If you change a Unique ID after release, players lose their saved
 choice for that row, because PDML stores choices under the ID.
@@ -337,554 +386,442 @@ choice for that row, because PDML stores choices under the ID.
 BP_BLAHAJ, EXPLAINED FOR BEGINNERS
 =====================================================================
 
-This section explains BP_Blahaj one small piece at a time. For every
-piece you get:
+DA_Blahaj is the menu. BP_Blahaj reads what the player picked in that
+menu and changes the sharks. It runs on its own in the background.
 
-   WHAT IT DOES   in plain words
-   NODES          the boxes in that piece, each with a short tag (A1, A2...)
-   WIRES          a checklist of every connection: which pin goes where
-   TYPED VALUES   anything you type straight into a box (no wire)
-
-If you ever rebuild BP_Blahaj by hand, work down the checklists and tick
-each line off. If you're just reading it, use the tags to find each box.
+This section walks through every node in BP_Blahaj: what it does,
+what plugs into it, and anything typed into it.
 
 
 ---------------------------------------------------------------------
-0. THE BASICS (read this once)
+BLUEPRINT BASICS
 ---------------------------------------------------------------------
 
-What BP_Blahaj is for
-   DA_Blahaj is the menu. BP_Blahaj is the part that reads the menu and
-   changes the sharks. It runs on its own in the background.
+Words used in this guide
 
-Words used below
+   Node          One box on the graph. Each node does one small job.
+   Pin           A dot on the side of a node. Inputs are on the LEFT,
+                 outputs are on the RIGHT.
+   Wire          A line between two pins. Drag from an output pin to an
+                 input pin to make one.
+   Exec wire     The white wire between the arrow-shaped pins at the
+                 top of nodes. It sets the ORDER nodes run in.
+   Data wire     A colored wire. It carries a value (text, a number, a
+                 color) from one node to another.
+   Event         A node with a red title bar. Steps start here.
+   Custom event  An event you name yourself. UpdateEveryBag and
+                 ApplyBag are custom events. Other nodes can "call"
+                 them to run them.
+   Variable      A saved value. BP_Blahaj has one: Preset Colors.
+   MPC           Material Parameter Collection (MPC_BlahajLootDetail).
+                 A shared list of values the shark materials read.
+                 BP_Blahaj's whole job is to write into it.
 
-   Node          One box on the graph.
-   Pin           A dot on the side of a box. Inputs are on the LEFT
-                 side, outputs are on the RIGHT side.
-   Wire          A line between two pins. You always drag from an
-                 output (right side) to an input (left side).
-   Exec pin      The white arrow-shaped pins at the top of a box.
-                 Wiring these sets the ORDER boxes run in.
-   Value pin     Round, colored pins. They pass data (text, a number,
-                 a color) from one box to another.
-   Event         A box with a red title bar. A chain of steps starts
-                 here.
-   Custom event  An event you name yourself (UpdateEveryBag, ApplyBag).
-                 Other boxes can "call" it to run it.
-
-How to read a wire line in this guide
-
-   A1 [then] --> A2 [exec in]
-
-   means: drag from the "then" pin on the right of box A1 to the
-   white "exec in" pin on the left of box A2.
-
-   "then" is the white output arrow, "exec in" is the white input
-   arrow. Unreal doesn't print those names on the box; they're just how
-   this guide names the two white arrows.
-
-Pin colors
+Pin colors (a wire only connects pins of the same color)
 
    White    exec (order)              Cyan     whole number (Integer)
    Pink     text (String)             Green    decimal number (Float)
    Purple   name (Name)               Red      true / false (Boolean)
    Blue     color (Linear Color)
 
-   A wire can only connect pins of the same color. If Unreal won't let
-   you connect two pins, they're different types.
-
 Handy controls
 
-   Right-click empty graph   search for a node to add
-   Drag from a pin, let go   search for a node that fits that pin
-                             (it gets wired for you)
-   Alt + click a wire        remove that wire
-   Ctrl + drag a wire end    move a wire to another pin
-   C (with nodes selected)   put a labeled comment box around them
-   Compile button            check your work. Green check = good.
-                             Always Compile, then Save.
+   Right-click empty graph     add a node by searching for it
+   Drag from a pin, let go     add a node that fits that pin; it's wired
+                               for you
+   Alt + click a wire          remove that wire
+   Ctrl + drag a wire's end    move the wire to another pin
+   Select nodes, press C       put a labeled comment box around them
+   Compile, then Save          always, after any change. A green check
+                               means it's fine.
 
-Where everything is
+Getting around
 
-   Open BP_Blahaj (Plugins > Blahaj). You're on the "EventGraph" tab.
-   In the My Blueprint panel on the left, double-click any event name
-   to jump to it:
+   Open BP_Blahaj (Plugins > Blahaj). In the My Blueprint panel on the
+   left, double-click an event's name to jump to it:
 
-      Event BeginPlay   -> Part 1
-      Event Tick        -> Part 2
-      UpdateEveryBag    -> Part 3
-      ApplyBag          -> Part 4 (the big one)
-
-   The Preset Colors variable is also listed there, under Variables.
+      Event BeginPlay, Event Tick, UpdateEveryBag, ApplyBag
 
 
 ---------------------------------------------------------------------
-THE WHOLE THING ON ONE PAGE
+HOW TO READ THE NODE LISTS
+---------------------------------------------------------------------
+
+Several nodes share the same name (there are 9 "Append" nodes, for
+example). So in this guide each node also has a short label in quotes
+that says what it's for:
+
+   Append  "Finish ID"
+
+The label is only a name for this guide. To make your graph match the
+guide, you can add the same label as a comment on the node:
+right-click the node and type it in the Node Comment box.
+
+Each node is shown like this:
+
+   Get Choice Setting Value  "Read Finish"
+      Runs after    "Find Settings"
+      Config Name   <- "Find Settings" : Category Name
+      Unique Name   <- "Finish ID" (String To Name) : Return Value
+
+How to read it:
+
+   Runs after     Connect the white exec wire FROM that node TO this
+                  one. (Only nodes with white arrow pins have this.)
+
+   Pin  <- Node : Pin
+                  Connect a wire FROM the pin on the right (on the
+                  other node) TO this node's pin on the left.
+                  Example: "Config Name <- "Find Settings" : Category
+                  Name" means drag from Category Name on "Find
+                  Settings" to Config Name on this node.
+
+   Pin  = value   Type this value straight into the pin. No wire.
+
+Every wire is listed once, on the node it plugs INTO. If you work
+through every node in a part, you've made every wire in that part.
+
+
+---------------------------------------------------------------------
+THE BIG PICTURE
 ---------------------------------------------------------------------
 
    Event BeginPlay --> Parent: BeginPlay --> UpdateEveryBag
    Event Tick -------> Parent: Tick -------> UpdateEveryBag
 
-   UpdateEveryBag --> ApplyBag(Standard) --> ApplyBag(Validated)
-                  --> ... --> ApplyBag(Degrading)
+   UpdateEveryBag --> ApplyBag for each of the 8 bag types
 
-   ApplyBag(one bag):
-      1. find Blahaj's saved settings
-      2. read Finish, Eyes, Plush Color and Custom Color for this bag
-      3. write Finish and Eyes to the shark materials
-      4. work out the final plush color
-      5. write the color to the shark materials
-
-The shark materials read their values from MPC_BlahajLootDetail
-(Plugins > Blahaj > Materials). BP_Blahaj's only job is to write into
-that MPC.
+   ApplyBag, for one bag:
+      Step 1  Find Blahaj's saved settings
+      Step 2  Build the setting IDs (for example BlahajStandardFinish)
+      Step 3  Read Finish, Eyes, Plush Color and Custom Color
+      Step 4  Send Finish and Eyes to the MPC
+      Step 5  Work out the plush color and send it to the MPC
 
 
 ---------------------------------------------------------------------
-PART 1. EVENT BEGINPLAY
+PART 1: EVENT BEGINPLAY
 ---------------------------------------------------------------------
 
-WHAT IT DOES
-   When a level loads, update every bag once.
+What it does: when a level loads, update every bag once.
 
-NODES
+   Event BeginPlay
+      Already in every Blueprint.
 
-   B1  Event BeginPlay        (red, already in every blueprint)
-   B2  Parent: BeginPlay      (right-click B1 > Add Call to Parent
-                               Function)
-   B3  UpdateEveryBag         (drag from B2's white output, type
-                               UpdateEveryBag)
+   Parent: BeginPlay
+      How to add: right-click Event BeginPlay > Add Call to Parent
+      Function.
+      Runs after    Event BeginPlay
+      Why: lets PDML run its own setup first. Keep it.
 
-LAYOUT
-
-   [B1 Event BeginPlay] ==> [B2 Parent: BeginPlay] ==> [B3 UpdateEveryBag]
-
-WIRES
-   [ ] B1 [then] --> B2 [exec in]
-   [ ] B2 [then] --> B3 [exec in]
-
-TYPED VALUES
-   none
-
-NOTE
-   B2 lets PDML run its own setup first. Keep it.
+   UpdateEveryBag  (call)
+      How to add: drag from Parent: BeginPlay's white output pin and
+      type UpdateEveryBag.
+      Runs after    Parent: BeginPlay
 
 
 ---------------------------------------------------------------------
-PART 2. EVENT TICK
+PART 2: EVENT TICK
 ---------------------------------------------------------------------
 
-WHAT IT DOES
-   Keeps updating the bags while you play, so menu changes show up
-   right away.
+What it does: keeps updating the bags while you play, so menu changes
+show up right away.
 
-NODES
+   Event Tick
+      Already in every Blueprint.
 
-   T1  Event Tick
-   T2  Parent: Tick           (right-click T1 > Add Call to Parent
-                               Function)
-   T3  UpdateEveryBag
+   Parent: Tick
+      How to add: right-click Event Tick > Add Call to Parent Function.
+      Runs after      Event Tick
+      Delta Seconds   <- Event Tick : Delta Seconds  (added for you)
 
-LAYOUT
+   UpdateEveryBag  (call)
+      Runs after    Parent: Tick
 
-   [T1 Event Tick] ==> [T2 Parent: Tick] ==> [T3 UpdateEveryBag]
+Settings in Class Defaults (button at the top of the Blueprint editor):
 
-WIRES
-   [ ] T1 [then] --> T2 [exec in]
-   [ ] T1 [Delta Seconds] --> T2 [Delta Seconds]   (green; Unreal adds
-                                                   this one for you)
-   [ ] T2 [then] --> T3 [exec in]
-
-TYPED VALUES
-   none in the graph. These are in Class Defaults (button at the top):
-
-      Tick Interval (secs)      0.25   (runs 4 times a second)
-      Start with Tick Enabled   on
-      Tick Even When Paused     on     (works while the menu is open;
-                                        under Actor Tick > Advanced)
+   Tick Interval (secs)      0.25   runs 4 times a second, not every
+                                    frame
+   Start with Tick Enabled   on
+   Tick Even When Paused     on     keeps working while the menu is
+                                    open (under Actor Tick > Advanced)
 
 
 ---------------------------------------------------------------------
-PART 3. UPDATEEVERYBAG
+PART 3: UPDATEEVERYBAG
 ---------------------------------------------------------------------
 
-WHAT IT DOES
-   Runs ApplyBag once for each of the 8 bag types, one after another.
+What it does: runs ApplyBag once for each bag type, one after another.
 
-NODES
+   UpdateEveryBag  (custom event)
+      How to add: right-click the graph > Add Custom Event. Name it
+      UpdateEveryBag.
 
-   U0      UpdateEveryBag   (custom event: right-click > Add Custom
-                             Event, name it UpdateEveryBag)
-   U1-U8   ApplyBag         (8 copies; drag from a white output and
-                             type ApplyBag)
+Then 8 ApplyBag calls in a row. Add each one by dragging from the
+previous node's white output pin and typing ApplyBag.
 
-LAYOUT
+   Node                         Runs after            Key         Default Color
+   ---------------------------  --------------------  ----------  ------------------
+   ApplyBag  "Apply Standard"   UpdateEveryBag        Standard    0.25, 0.55, 0.85
+   ApplyBag  "Apply Validated"  "Apply Standard"      Validated   0.93, 0.30, 1.37
+   ApplyBag  "Apply Dyed"       "Apply Validated"     Dyed        1.65, 0.13, 0.19
+   ApplyBag  "Apply Blue"       "Apply Dyed"          Blue        0.24, 0.65, 1.85
+   ApplyBag  "Apply Orange"     "Apply Blue"          Orange      2.35, 0.64, 0.09
+   ApplyBag  "Apply Yellow"     "Apply Orange"        Yellow      2.05, 1.74, 0.14
+   ApplyBag  "Apply Thermite"   "Apply Yellow"        Thermite    1.00, 0.19, 0.06
+   ApplyBag  "Apply Degrading"  "Apply Thermite"      Degrading   0.69, 0.64, 0.56
 
-   [U0 UpdateEveryBag] ==> [U1 ApplyBag] ==> [U2 ApplyBag] ==> ... ==> [U8 ApplyBag]
+Key and Default Color are typed into each node (click the color box to
+type R, G and B).
 
-WIRES
-   [ ] U0 [then] --> U1 [exec in]
-   [ ] U1 [then] --> U2 [exec in]
-   [ ] U2 [then] --> U3 [exec in]
-   [ ] U3 [then] --> U4 [exec in]
-   [ ] U4 [then] --> U5 [exec in]
-   [ ] U5 [then] --> U6 [exec in]
-   [ ] U6 [then] --> U7 [exec in]
-   [ ] U7 [then] --> U8 [exec in]
+Key must match the middle of the Unique IDs in DA_Blahaj
+(BlahajStandardFinish -> Standard). Capital letters matter.
 
-TYPED VALUES
-   Each ApplyBag box has two boxes to type into: Key and Default Color.
-   Click the color swatch to type R, G, B.
-
-      Box   Key         Default Color (R, G, B)
-      U1    Standard    0.25, 0.55, 0.85
-      U2    Validated   0.93, 0.30, 1.37
-      U3    Dyed        1.65, 0.13, 0.19
-      U4    Blue        0.24, 0.65, 1.85
-      U5    Orange      2.35, 0.64, 0.09
-      U6    Yellow      2.05, 1.74, 0.14
-      U7    Thermite    1.00, 0.19, 0.06
-      U8    Degrading   0.69, 0.64, 0.56
-
-   Key must match the middle part of the Unique IDs in DA_Blahaj
-   (BlahajStandardFinish -> Standard). Capital letters matter.
-
-WHY THE COLORS ARE "DOUBLED"
-   The shark material halves the plush color before showing it. So any
-   color BP_Blahaj sends must be twice the color you actually want.
-   That's why some numbers are above 1.
+Why the colors are "doubled": the shark material halves the plush color
+before showing it. So every color BP_Blahaj sends is twice the color
+you actually see. That's why some numbers are above 1.
 
 
 ---------------------------------------------------------------------
-PART 4. APPLYBAG
+PART 4: APPLYBAG
 ---------------------------------------------------------------------
 
-This is the long row. It's easier if you think of it as 5 small
-groups. Build (or read) one group at a time.
+This is the long row. It runs once per bag type, using that bag's Key
+and Default Color from Part 3. It's split into 5 steps below.
 
-   4A  Start and find the settings
-   4B  Build the setting names
-   4C  Read the four settings
-   4D  Send Finish and Eyes to the sharks
-   4E  Work out the color and send it
+The exec wire (white) runs through these nodes, in this order:
 
-The white wire runs through the whole thing in this order:
+    1. ApplyBag  (the event)
+    2. Get Category Name From Mod Name   "Find Settings"
+    3. Get Choice Setting Value          "Read Finish"
+    4. Get Choice Setting Value          "Read Eyes"
+    5. Get Choice Setting Value          "Read Plush Color"
+    6. Get Color Setting Value           "Read Custom Color"
+    7. Set Scalar Parameter Value        "Send Finish"
+    8. Set Scalar Parameter Value        "Send Eyes"
+    9. Set Vector Parameter Value        "Send Color"
 
-   ApplyBag
-   ==> Get Category Name From Mod Name   (4A)
-   ==> Get Choice Setting Value  Finish  (4C)
-   ==> Get Choice Setting Value  Eyes    (4C)
-   ==> Get Choice Setting Value  Preset  (4C)
-   ==> Get Color Setting Value   Custom  (4C)
-   ==> Set Scalar Parameter Value Finish (4D)
-   ==> Set Scalar Parameter Value Eyes   (4D)
-   ==> Set Vector Parameter Value Color  (4E)
+All the other nodes (Append, String To Name, the math nodes, Select
+Color) have no white pins. They only pass values along.
 
-Everything else (Append, String To Name, the math, Select Color) has no
-white pins. Those boxes only pass values along.
-
-IMPORTANT: all four "Get ..." boxes must be BEFORE the "Set ..." boxes
-on the white wire. If a Get comes after a Set, the sharks lag one
-change behind.
+Important: every "Read" node must come BEFORE every "Send" node on the
+white wire. If a Read comes after a Send, the bags lag one change
+behind.
 
 
-4A. START AND FIND THE SETTINGS
--------------------------------
+ApplyBag, Step 1: Find the settings
+-----------------------------------
 
-WHAT IT DOES
-   ApplyBag starts here. Then it asks PDML where Blahaj's settings are
-   saved.
+   ApplyBag  (custom event)
+      How to add: right-click > Add Custom Event, name it ApplyBag.
+      Select it, and in the Details panel under Inputs click + twice:
+         Key             String
+         Default Color   Linear Color
+      These arrive from the ApplyBag calls in Part 3.
 
-NODES
-
-   P0  ApplyBag          custom event with two inputs:
-                         Key (String) and Default Color (Linear Color).
-                         To add inputs: select P0, then in the Details
-                         panel under Inputs click + twice.
-   P1  Get Category Name From Mod Name
-
-LAYOUT
-
-   [P0 ApplyBag] ==> [P1 Get Category Name From Mod Name]
-      Key --------------> (used in 4B, 4D, 4E)
-      Default Color ----> (used in 4E)
-
-WIRES
-   [ ] P0 [then] --> P1 [exec in]
-
-TYPED VALUES
-   P1  Mod Name = Blahaj
-
-WHAT YOU GET
-   P1 [Category Name]   used by every Get box in 4C.
-   P0 [Key]             e.g. "Standard" when U1 called it.
-   P0 [Default Color]   e.g. 0.25, 0.55, 0.85 when U1 called it.
+   Get Category Name From Mod Name  "Find Settings"
+      Runs after    ApplyBag
+      Mod Name      = Blahaj
+      What it gives: Category Name, the section where PDML saved
+      Blahaj's settings. Every "Read" node uses it.
 
 
-4B. BUILD THE SETTING NAMES
----------------------------
+ApplyBag, Step 2: Build the setting IDs
+---------------------------------------
 
-WHAT IT DOES
-   PDML finds each saved setting by its Unique ID, like
-   BlahajStandardFinish. ApplyBag only has the Key ("Standard"), so it
-   glues text together to build the full ID:
+PDML finds each saved setting by its Unique ID, for example
+BlahajStandardFinish. ApplyBag only has the Key ("Standard"), so it
+joins pieces of text together:
 
-      "Blahaj" + "Standard" + "Finish"  =  "BlahajStandardFinish"
+   "Blahaj" + Key + "Finish"  =  "BlahajStandardFinish"
 
-NODES
+String To Name turns the text (pink) into a Name (purple), because the
+Read nodes want a Name.
 
-   N0   Append              joins "Blahaj" + Key
-   N1   Append              N0 + "Finish"
-   N2   Append              N0 + "Eyes"
-   N3   Append              N0 + "ColorPreset"
-   N4   Append              N0 + "CustomColor"
-   S1-S4  String To Name    one after each of N1-N4
+   Append  "Bag ID"
+      A             = Blahaj
+      B             <- ApplyBag : Key
 
-   (Append is listed as "Append" under String. String To Name turns
-   pink text into a purple Name, because the Get boxes want a Name.)
+   Append  "Finish ID"
+      A             <- "Bag ID" : Return Value
+      B             = Finish
+   String To Name  "Finish ID"
+      In String     <- "Finish ID" (Append) : Return Value
 
-LAYOUT
+   Append  "Eyes ID"
+      A             <- "Bag ID" : Return Value
+      B             = Eyes
+   String To Name  "Eyes ID"
+      In String     <- "Eyes ID" (Append) : Return Value
 
-                         +--> [N1 Append "Finish"]      --> [S1 String To Name]
-                         +--> [N2 Append "Eyes"]        --> [S2 String To Name]
-   Key --> [N0 Append] --+--> [N3 Append "ColorPreset"] --> [S3 String To Name]
-                         +--> [N4 Append "CustomColor"] --> [S4 String To Name]
+   Append  "Plush Color ID"
+      A             <- "Bag ID" : Return Value
+      B             = ColorPreset
+   String To Name  "Plush Color ID"
+      In String     <- "Plush Color ID" (Append) : Return Value
 
-WIRES
-   [ ] P0 [Key]          --> N0 [B]
-   [ ] N0 [Return Value] --> N1 [A]
-   [ ] N0 [Return Value] --> N2 [A]
-   [ ] N0 [Return Value] --> N3 [A]
-   [ ] N0 [Return Value] --> N4 [A]
-   [ ] N1 [Return Value] --> S1 [In String]
-   [ ] N2 [Return Value] --> S2 [In String]
-   [ ] N3 [Return Value] --> S3 [In String]
-   [ ] N4 [Return Value] --> S4 [In String]
+   Append  "Custom Color ID"
+      A             <- "Bag ID" : Return Value
+      B             = CustomColor
+   String To Name  "Custom Color ID"
+      In String     <- "Custom Color ID" (Append) : Return Value
 
-   One output can feed many inputs. N0's output has 4 wires. That's
-   normal.
+The endings (Finish, Eyes, ColorPreset, CustomColor) must match
+DA_Blahaj exactly, including capital letters.
 
-TYPED VALUES
-   N0  A = Blahaj
-   N1  B = Finish
-   N2  B = Eyes
-   N3  B = ColorPreset
-   N4  B = CustomColor
+"Bag ID" has four wires coming out of it. One output can feed many
+inputs; that's normal.
 
-   Spelling and capitals must match DA_Blahaj exactly.
-
-NOTE
-   If a Get box's Unique Name pin is pink instead of purple, skip the
-   String To Name and wire the Append straight in.
+If a Read node's Unique Name pin is pink instead of purple, you don't
+need the String To Name. Wire the Append straight in.
 
 
-4C. READ THE FOUR SETTINGS
---------------------------
+ApplyBag, Step 3: Read the four settings
+----------------------------------------
 
-WHAT IT DOES
-   Asks PDML what the player picked for this bag.
+   Get Choice Setting Value  "Read Finish"
+      Runs after    "Find Settings"
+      Config Name   <- "Find Settings" : Category Name
+      Unique Name   <- "Finish ID" (String To Name) : Return Value
+      Gives: Value = the finish number, 0 to 13
 
-NODES
+   Get Choice Setting Value  "Read Eyes"
+      Runs after    "Read Finish"
+      Config Name   <- "Find Settings" : Category Name
+      Unique Name   <- "Eyes ID" (String To Name) : Return Value
+      Gives: Value = 0 None, 1 Heart, 2 Starry
 
-   G1  Get Choice Setting Value    (Finish)
-   G2  Get Choice Setting Value    (Eyes)
-   G3  Get Choice Setting Value    (Plush Color)
-   G4  Get Color Setting Value     (Custom Color)
+   Get Choice Setting Value  "Read Plush Color"
+      Runs after    "Read Eyes"
+      Config Name   <- "Find Settings" : Category Name
+      Unique Name   <- "Plush Color ID" (String To Name) : Return Value
+      Gives: Value = 0 Bag Default, 1 to 16 a named color,
+             17 Custom Color
 
-LAYOUT
+   Get Color Setting Value  "Read Custom Color"
+      Runs after    "Read Plush Color"
+      Config Name   <- "Find Settings" : Category Name
+      Unique Name   <- "Custom Color ID" (String To Name) : Return Value
+      Gives: Value = the color from the color picker
 
-   [P1] ==> [G1] ==> [G2] ==> [G3] ==> [G4] ==> (on to 4D)
+A choice gives back the POSITION of the picked option, counting from 0.
+That's why the order of options in DA_Blahaj matters.
 
-   Each G box also gets two value wires from the left:
-      Config Name  <-- P1 Category Name
-      Unique Name  <-- its String To Name from 4B
+The Successful pins aren't used. Leave them empty.
 
-WIRES (white, order)
-   [ ] P1 [then] --> G1 [exec in]
-   [ ] G1 [then] --> G2 [exec in]
-   [ ] G2 [then] --> G3 [exec in]
-   [ ] G3 [then] --> G4 [exec in]
-
-WIRES (values)
-   [ ] P1 [Category Name] --> G1 [Config Name]
-   [ ] P1 [Category Name] --> G2 [Config Name]
-   [ ] P1 [Category Name] --> G3 [Config Name]
-   [ ] P1 [Category Name] --> G4 [Config Name]
-   [ ] S1 [Return Value]  --> G1 [Unique Name]
-   [ ] S2 [Return Value]  --> G2 [Unique Name]
-   [ ] S3 [Return Value]  --> G3 [Unique Name]
-   [ ] S4 [Return Value]  --> G4 [Unique Name]
-
-WHAT YOU GET (the Value pin on each)
-
-   G1 [Value]   Finish: 0 to 13 (which pattern)
-   G2 [Value]   Eyes: 0 None, 1 Heart, 2 Starry
-   G3 [Value]   Plush Color: 0 Bag Default, 1-16 a named color,
-                17 Custom Color. This guide calls it "Preset".
-   G4 [Value]   the picked custom color
-
-   A choice gives back the POSITION of the picked option, counting
-   from 0. That's why the option order in DA_Blahaj matters.
-
-   The Successful pins aren't used. Leave them empty.
-
-   If you see a Round box after G3, it just turns a decimal into a
-   whole number. Treat it as part of G3.
+If there's a Round node after "Read Plush Color", it just turns a
+decimal into a whole number. Treat it as part of "Read Plush Color".
 
 
-4D. SEND FINISH AND EYES TO THE SHARKS
+ApplyBag, Step 4: Send Finish and Eyes
 --------------------------------------
 
-WHAT IT DOES
-   Writes this bag's Finish and Eyes numbers into the MPC. For the
-   Standard bag that's "StandardFinish" and "StandardEyes".
+These write the numbers into MPC_BlahajLootDetail. The MPC names are
+Key + "Finish" and Key + "Eyes", for example StandardFinish. They do
+NOT start with "Blahaj".
 
-NODES
+   Append  "Finish Parameter"
+      A             <- ApplyBag : Key
+      B             = Finish
+   String To Name  "Finish Parameter"
+      In String     <- "Finish Parameter" (Append) : Return Value
 
-   F1  Append                      Key + "Finish"
-   F2  String To Name
-   F3  Set Scalar Parameter Value  (Finish)
-   E1  Append                      Key + "Eyes"
-   E2  String To Name
-   E3  Set Scalar Parameter Value  (Eyes)
+   Set Scalar Parameter Value  "Send Finish"
+      Runs after       "Read Custom Color"
+      Collection       = MPC_BlahajLootDetail  (pick it from the list)
+      Parameter Name   <- "Finish Parameter" (String To Name) : Return Value
+      Parameter Value  <- "Read Finish" : Value
 
-   Note: these names do NOT start with "Blahaj". The MPC uses
-   StandardFinish, not BlahajStandardFinish.
+   Append  "Eyes Parameter"
+      A             <- ApplyBag : Key
+      B             = Eyes
+   String To Name  "Eyes Parameter"
+      In String     <- "Eyes Parameter" (Append) : Return Value
 
-LAYOUT
+   Set Scalar Parameter Value  "Send Eyes"
+      Runs after       "Send Finish"
+      Collection       = MPC_BlahajLootDetail
+      Parameter Name   <- "Eyes Parameter" (String To Name) : Return Value
+      Parameter Value  <- "Read Eyes" : Value
 
-   [G4] ==> [F3 Set Scalar (Finish)] ==> [E3 Set Scalar (Eyes)] ==> (4E)
-
-            Key --> [F1 Append] --> [F2 String To Name] --> F3 Parameter Name
-            G1 Value ---------------------------------------> F3 Parameter Value
-            Key --> [E1 Append] --> [E2 String To Name] --> E3 Parameter Name
-            G2 Value ---------------------------------------> E3 Parameter Value
-
-WIRES (white, order)
-   [ ] G4 [then] --> F3 [exec in]
-   [ ] F3 [then] --> E3 [exec in]
-
-WIRES (values)
-   [ ] P0 [Key]          --> F1 [A]
-   [ ] F1 [Return Value] --> F2 [In String]
-   [ ] F2 [Return Value] --> F3 [Parameter Name]
-   [ ] G1 [Value]        --> F3 [Parameter Value]
-   [ ] P0 [Key]          --> E1 [A]
-   [ ] E1 [Return Value] --> E2 [In String]
-   [ ] E2 [Return Value] --> E3 [Parameter Name]
-   [ ] G2 [Value]        --> E3 [Parameter Value]
-
-   (G1 and G2 give whole numbers and Parameter Value wants a decimal.
-   Unreal drops a small convert box on the wire for you. That's fine.)
-
-TYPED VALUES
-   F1  B = Finish
-   E1  B = Eyes
-   F3  Collection = MPC_BlahajLootDetail   (pick from the dropdown)
-   E3  Collection = MPC_BlahajLootDetail
+When you connect "Read Finish" : Value (a whole number) to Parameter
+Value (a decimal), Unreal adds a small convert node on the wire. That's
+fine.
 
 
-4E. WORK OUT THE COLOR AND SEND IT
-----------------------------------
+ApplyBag, Step 5: Work out the plush color and send it
+------------------------------------------------------
 
-WHAT IT DOES
-   Answers one question: which color should this bag be?
+The rule:
 
-      Preset is 0         --> the bag's Default Color
-      Preset is 1 to 16   --> that color from the Preset Colors list
-      Preset is 17        --> the custom color, doubled
+   Plush Color is 0 (Bag Default)     use this bag's Default Color
+   Plush Color is 1 to 16             use that color from Preset Colors
+   Plush Color is 17 (Custom Color)   use the picker color, doubled
 
-   It does this with two "pick one of two" boxes (Select Color). The
-   first picks between Default and the named color. The second picks
-   between that and the custom color.
+Two "Select Color" nodes do this. Each picks one of two colors. The
+first picks Bag Default or the named color. The second picks that
+result or the custom color.
 
-NODES
+   Subtract  "List Position"
+      A             <- "Read Plush Color" : Value
+      B             = 1
+      Why: the menu counts named colors from 1 (Blahaj Blue is 1), but
+      the Preset Colors list counts from 0.
 
-   C1  Subtract (integer)       Preset - 1
-   C2  Clamp (Integer)          keeps it between 0 and 15
-   C3  Preset Colors            the variable (drag it in, choose Get)
-   C4  Get (a copy)             looks up one color in the list
-   C5  Equal (==, integer)      Preset == 0 ?
-   C6  Select Color             Default Color or named color
-   C7  Multiply (LinearColor * LinearColor)   custom color x 2
-   C8  Equal (==, integer)      Preset == 17 ?
-   C9  Select Color             previous result or custom color
-   K1  Append                   Key + "Color"
-   K2  String To Name
-   K3  Set Vector Parameter Value
+   Clamp (Integer)  "Keep In List"
+      Value         <- "List Position" : Return Value
+      Min           = 0
+      Max           = 15
+      Why: Bag Default would give -1 and Custom Color would give 16.
+      Neither is in the list, so this keeps the number in range. Those
+      two cases are handled by the Select Color nodes anyway.
 
-LAYOUT
+   Preset Colors  (variable)
+      How to add: drag Preset Colors from My Blueprint onto the graph
+      and choose Get.
 
-   Preset --> [C1 -1] --> [C2 Clamp] --+
-                                       v
-              [C3 Preset Colors] --> [C4 Get] ---------> C6 B
-   Default Color --------------------------------------> C6 A
-   Preset --> [C5 == 0] -------------------------------> C6 Pick A
-                                                          |
-                                                          v
-   Custom --> [C7 x 2] --------------------------------> C9 A
-                                           C6 result --> C9 B
-   Preset --> [C8 == 17] ------------------------------> C9 Pick A
-                                                          |
-                                                          v
-   Key --> [K1 Append] --> [K2 String To Name] --> K3 Parameter Name
-                                     C9 result --> K3 Parameter Value
+   Get (a copy)  "Preset Color"
+      Array         <- Preset Colors
+      Index         <- "Keep In List" : Return Value
 
-   [E3] ==> [K3 Set Vector Parameter Value]   (last step)
+   Equal (Integer)  "Is Bag Default"
+      A             <- "Read Plush Color" : Value
+      B             = 0
 
-WIRES (white, order)
-   [ ] E3 [then] --> K3 [exec in]
+   Select Color  "Default or Preset"
+      A             <- ApplyBag : Default Color
+      B             <- "Preset Color" : output
+      Pick A        <- "Is Bag Default" : Return Value
+      Gives: Default Color if the player chose Bag Default, otherwise
+      the named color.
 
-WIRES (values), step by step
+   Multiply (LinearColor * LinearColor)  "Double Custom"
+      A             <- "Read Custom Color" : Value
+      B             = R 2, G 2, B 2, A 1
+      Why: colors sent to the MPC must be doubled (see Part 3).
 
-   Pick the list position
-   [ ] G3 [Value]        --> C1 [A]
-   [ ] C1 [Return Value] --> C2 [Value]
+   Equal (Integer)  "Is Custom Color"
+      A             <- "Read Plush Color" : Value
+      B             = 17
 
-   Look up the named color
-   [ ] C3 [Preset Colors] --> C4 [Array]     (the square grid pin)
-   [ ] C2 [Return Value]  --> C4 [Index]
+   Select Color  "Final Color"
+      A             <- "Double Custom" : Return Value
+      B             <- "Default or Preset" : Return Value
+      Pick A        <- "Is Custom Color" : Return Value
+      Gives: the doubled custom color if the player chose Custom Color,
+      otherwise the answer from "Default or Preset".
 
-   First choice: Default or named color
-   [ ] G3 [Value]         --> C5 [A]
-   [ ] C5 [Return Value]  --> C6 [Pick A]
-   [ ] P0 [Default Color] --> C6 [A]
-   [ ] C4 [output]        --> C6 [B]
+   Append  "Color Parameter"
+      A             <- ApplyBag : Key
+      B             = Color
+   String To Name  "Color Parameter"
+      In String     <- "Color Parameter" (Append) : Return Value
 
-   Second choice: that, or the custom color
-   [ ] G4 [Value]         --> C7 [A]
-   [ ] C7 [Return Value]  --> C9 [A]
-   [ ] C6 [Return Value]  --> C9 [B]
-   [ ] G3 [Value]         --> C8 [A]
-   [ ] C8 [Return Value]  --> C9 [Pick A]
-
-   Send it
-   [ ] P0 [Key]          --> K1 [A]
-   [ ] K1 [Return Value] --> K2 [In String]
-   [ ] K2 [Return Value] --> K3 [Parameter Name]
-   [ ] C9 [Return Value] --> K3 [Parameter Value]
-
-TYPED VALUES
-   C1  B = 1
-   C2  Min = 0, Max = 15
-   C5  B = 0
-   C7  B = R 2, G 2, B 2, A 1
-   C8  B = 17
-   K1  B = Color
-   K3  Collection = MPC_BlahajLootDetail
-
-WHY EACH BOX IS THERE
-   C1  The menu counts named colors from 1 (Blahaj Blue is 1), but the
-       Preset Colors list counts from 0. Subtracting 1 lines them up.
-   C2  Bag Default (0) would become -1 and Custom (17) would become 16.
-       Neither is in the list, so Clamp keeps the number in range. Those
-       two cases are handled by C6 and C9 anyway.
-   C6  "Pick A" is true only when Preset is 0, so it picks Default
-       Color. Otherwise it picks the named color.
-   C7  Colors sent to the MPC must be doubled (see Part 3).
-   C9  "Pick A" is true only when Preset is 17, so it picks the
-       doubled custom color. Otherwise it keeps C6's answer.
+   Set Vector Parameter Value  "Send Color"
+      Runs after       "Send Eyes"
+      Collection       = MPC_BlahajLootDetail
+      Parameter Name   <- "Color Parameter" (String To Name) : Return Value
+      Parameter Value  <- "Final Color" : Return Value
 
 
 ---------------------------------------------------------------------
@@ -893,14 +830,12 @@ CHECK YOUR WORK
 
 After any change to BP_Blahaj:
 
-   [ ] Compile shows a green check
-   [ ] Save
-   [ ] Every "Get ..." box is before every "Set ..." box on the white
-       wire
-   [ ] Every Collection box says MPC_BlahajLootDetail
-   [ ] Every typed ending (Finish, Eyes, ColorPreset, CustomColor,
-       Color) is spelled exactly right
-   [ ] Package with CrimeFactory and test one bag in game
+   [ ] Compile shows a green check, then Save
+   [ ] Every "Read" node is before every "Send" node on the white wire
+   [ ] Every Collection pin says MPC_BlahajLootDetail
+   [ ] The typed endings (Finish, Eyes, ColorPreset, CustomColor,
+       Color) are spelled exactly right
+   [ ] Package with CrimeFactory and test a bag in game
 
 
 =====================================================================
@@ -911,16 +846,16 @@ Every new option takes the same 3 steps:
 
    1. DA_Blahaj   add a row, so it shows in the menu
    2. BP_Blahaj   read it in ApplyBag and use it
-   3. Compile, Save, package, test
+   3. Compile, Save, package and test
 
-EXAMPLE: a "Brightness" option with Normal, Bright and Extra Bright.
+Example: a "Brightness" option with Normal, Bright and Extra Bright.
 It only changes the plush color, so no material work is needed.
 
 
-STEP 1. ADD THE ROW IN DA_BLAHAJ
+Step 1: Add the row in DA_Blahaj
 --------------------------------
 
-Do this for all 8 bag groups (Settings > Index 0 to 7):
+Do this in all 8 bag groups (Settings > Index 0 to 7):
 
 1. Open Choice Settings and click + to add a row.
 2. Fill in:
@@ -937,89 +872,82 @@ Do this for all 8 bag groups (Settings > Index 0 to 7):
 3. Save.
 
 
-STEP 2. ADD IT TO APPLYBAG
---------------------------
+Step 2: Add the nodes in ApplyBag
+---------------------------------
 
-You'll add 7 boxes. Tags start with X so they don't clash with the
-ones above.
+The math: the choice gives 0, 1 or 2. Times 0.5 gives 0, 0.5 or 1. Plus
+1 gives 1.0, 1.5 or 2.0. The plush color is multiplied by that, so
+Normal changes nothing.
 
-NODES
+New nodes:
 
-   X1  Append                     N0 + "Brightness"
-   X2  String To Name
-   X3  Get Choice Setting Value   (Brightness)
-   X4  Multiply (float)           Value x 0.5
-   X5  Add (float)                + 1
-   X6  Multiply (LinearColor * Float)   color x brightness
+   Append  "Brightness ID"
+      A             <- "Bag ID" : Return Value
+      B             = Brightness
+   String To Name  "Brightness ID"
+      In String     <- "Brightness ID" (Append) : Return Value
 
-   The value goes 0, 1, 2  -->  x 0.5  -->  0, 0.5, 1  -->  + 1  -->
-   1.0, 1.5, 2.0. So Normal changes nothing.
+   Get Choice Setting Value  "Read Brightness"
+      Runs after    "Read Custom Color"
+      Config Name   <- "Find Settings" : Category Name
+      Unique Name   <- "Brightness ID" (String To Name) : Return Value
 
-WHERE IT GOES ON THE WHITE WIRE
-   X3 is a "Get", so it must sit with the other Gets, before the Sets.
-   Put it between G4 and F3:
+   Multiply (Float)  "Brightness Step"
+      A             <- "Read Brightness" : Value
+                       (Unreal adds a convert node; that's fine)
+      B             = 0.5
 
-      ... ==> [G4] ==> [X3] ==> [F3] ==> ...
+   Add (Float)  "Brightness Amount"
+      A             <- "Brightness Step" : Return Value
+      B             = 1
 
-   To do that:
-   a. Alt + click the white wire between G4 and F3 to remove it.
-   b. Wire G4 [then] --> X3 [exec in].
-   c. Wire X3 [then] --> F3 [exec in].
+   Multiply (LinearColor * Float)  "Brighten Color"
+      A             <- "Final Color" : Return Value
+      B             <- "Brightness Amount" : Return Value
 
-WHERE IT GOES ON THE COLOR
-   X6 sits between C9 and K3, so the final color gets brighter just
-   before it's sent:
+Changes to existing nodes:
 
-      Before:  C9 --------------------> K3 Parameter Value
-      After:   C9 --> [X6 x brightness] --> K3 Parameter Value
+   Set Scalar Parameter Value  "Send Finish"
+      Runs after    "Read Brightness"   (was "Read Custom Color")
+      This keeps every Read before every Send.
 
-   To do that:
-   a. Alt + click the wire going into K3 [Parameter Value].
-   b. Wire C9 [Return Value] --> X6 [A].
-   c. Wire X6 [Return Value] --> K3 [Parameter Value].
+   Set Vector Parameter Value  "Send Color"
+      Parameter Value  <- "Brighten Color" : Return Value
+                          (was "Final Color")
 
-WIRES (full checklist)
-   [ ] N0 [Return Value]  --> X1 [A]
-   [ ] X1 [Return Value]  --> X2 [In String]
-   [ ] X2 [Return Value]  --> X3 [Unique Name]
-   [ ] P1 [Category Name] --> X3 [Config Name]
-   [ ] G4 [then]          --> X3 [exec in]
-   [ ] X3 [then]          --> F3 [exec in]
-   [ ] X3 [Value]         --> X4 [A]     (Unreal adds a convert box)
-   [ ] X4 [Return Value]  --> X5 [A]
-   [ ] C9 [Return Value]  --> X6 [A]
-   [ ] X5 [Return Value]  --> X6 [B]
-   [ ] X6 [Return Value]  --> K3 [Parameter Value]
+How to make those two changes:
 
-TYPED VALUES
-   X1  B = Brightness
-   X4  B = 0.5
-   X5  B = 1
+   - Alt + click the white wire going into "Send Finish". Then connect
+     "Read Custom Color" -> "Read Brightness" -> "Send Finish".
+   - Alt + click the wire going into Parameter Value on "Send Color".
+     Then connect "Brighten Color" : Return Value to it.
 
-FINDING THE RIGHT MULTIPLY
-   Drag from C9's output, type *  and pick the one that says
-   LinearColor * Float. (LinearColor * LinearColor is the wrong one.)
-
-STEP 3. FINISH
-   Compile (green check), Save, package with CrimeFactory, and test.
-
-Because ApplyBag runs for every bag, all 8 bags get Brightness. You
-only build it once.
+Finding the right Multiply for "Brighten Color": drag from "Final
+Color" : Return Value, type * and pick LinearColor * Float (not
+LinearColor * LinearColor).
 
 
-ADDING A SETTING THE MATERIAL HAS TO DRAW
-----------------------------------------
+Step 3: Finish
+--------------
 
-For something like a new pattern or new eyes, the BP side is the same
-as 4D: an Append (Key + "Something"), a String To Name and a Set Scalar
-Parameter Value.
+Compile (green check), Save, package with CrimeFactory and test.
+
+ApplyBag runs for every bag, so all 8 bags get Brightness. You only
+build it once.
+
+
+Adding a setting the material has to draw
+-----------------------------------------
+
+For something like new eyes, the BP side works like "Send Finish": an
+Append (Key + "Something"), a String To Name and a Set Scalar Parameter
+Value.
 
 You also need:
-- a new scalar in MPC_BlahajLootDetail for each bag
+- a new scalar in MPC_BlahajLootDetail for each bag type
   (StandardSomething, ValidatedSomething, ...)
-- the bag materials updated to read it
-
-The material work is the hard part.
+- the bag materials changed to read it (see "Add a new finish" for how
+  to find your way around the materials)
 
 
 =====================================================================
@@ -1027,17 +955,18 @@ QUICK TROUBLESHOOTING
 =====================================================================
 
 A menu option does nothing
-   The Unique ID in DA_Blahaj and the name built in BP_Blahaj don't
+   The Unique ID in DA_Blahaj and the ID built in BP_Blahaj don't
    match. Check spelling and capital letters in both.
 
 Nothing changes at all
    - Check DA_Blahaj > Mod Actors has one entry: BP_Blahaj.
    - Check Event BeginPlay and Event Tick aren't faded (disabled).
+     If one is, right-click it and choose Enable.
    - Make sure you pressed Compile and Save in BP_Blahaj.
 
 Changes show up one step late
-   A "Get ... Setting Value" node is after a "Set" node on the white
-   wire. Move it earlier.
+   A "Read" node is after a "Send" node on the white wire. Move it
+   earlier.
 
 Colors are too dark or too bright
    A color wasn't doubled (too dark) or was doubled twice (too bright).
@@ -1045,7 +974,3 @@ Colors are too dark or too bright
 Compile shows an error
    Click the error in Compiler Results. It jumps to the node. Usually
    it's a pin that needs a wire or a value.
-
-Save fails with "Error Code 32"
-   Another program has the file open. Close the editor, end leftover
-   UnrealEditor processes in Task Manager, and try again.

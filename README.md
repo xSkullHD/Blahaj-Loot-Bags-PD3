@@ -4,7 +4,7 @@ Replaces the PAYDAY 3 loot duffel bags with a Blahaj shark plush. Every bag type
 
 **Mod page:** https://modworkshop.net/mod/60410 · **Author:** xSkullHD · **Requires:** PDML (PAYDAY 3 Mod Loader) EA_0.1.3
 
-This repository is the full, editable source. Players don't need it. Download the mod from the mod page instead.
+This repository is the full, editable source. To play, download the mod from [ModWorkshop](https://modworkshop.net/mod/60410) or from [Releases](https://github.com/xSkullHD/Blahaj-Loot-Bags-PD3/releases) here on GitHub.
 
 ---
 
@@ -55,7 +55,6 @@ Keep the `.pak`, `.utoc` and `.ucas` files inside the Blahaj folder. Don't move 
 | `docs/Settings-Page-Guide.txt` | A beginner-friendly guide: where the files are, editing the settings page, how `BP_Blahaj` works node by node, and adding a new option. |
 | `Tools/Blahaj-Settings/` | Editor tool that builds the Settings Page Edition (`BP_Blahaj` and the `DA_Blahaj` rows). |
 | `Tools/Blahaj-Customizer/` | Editor tool that builds the Live Customizer Edition and the finish materials. |
-| `Tools/Clean-Blahaj-Modkit.ps1` | Removes leftover temp files, autosaves and old build output from a PD3 modkit. |
 
 The tools are editor-only. Nothing in `Tools/` ships with the mod.
 
