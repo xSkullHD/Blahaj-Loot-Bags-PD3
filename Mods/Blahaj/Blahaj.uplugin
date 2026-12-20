@@ -1,7 +1,7 @@
 {
     "FileVersion":  3,
-    "Version":  6,
-    "VersionName":  "1.4.0",
+    "Version":  9,
+    "VersionName":  "1.5.0",
     "FriendlyName":  "Blahaj Loot Bags",
     "Description":  "Replaces duffel bags with Blahaj, do I need to say more? \r\n\r\n\r\nUpdated to UE5.5 and dedicated to meowmories \u003c3\r\n\r\nCredits:\r\nOriginal Model by : https://hughesy.booth.pm\r\nOriginal Mod Maker : https://modworkshop.net/mod/44016",
     "Category":  "Modding",
@@ -29,5 +29,5 @@
     "ModAuthors":  [
                        "xSkullHD"
                    ],
-    "SemVersion":  "1.4.0"
+    "SemVersion":  "1.5.0"
 }

@@ -1,0 +1,10 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "FriendlyName": "Blahaj Blueprint Authoring",
+  "CanContainContent": false,
+  "EnabledByDefault": false,
+  "Modules": [
+    { "Name": "BlahajAuthoring", "Type": "Editor", "LoadingPhase": "Default" }
+  ]
+}

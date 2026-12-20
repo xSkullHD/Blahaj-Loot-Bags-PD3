@@ -1,0 +1,83 @@
+[
+  {
+    "key": "Standard",
+    "label": "Standard Bag",
+    "instance": "MI_MoneyBag_PD3",
+    "tint": [
+      0.25,
+      0.55,
+      0.85
+    ]
+  },
+  {
+    "key": "Validated",
+    "label": "Validated Bag",
+    "instance": "MI_MoneyBag_PD3_Validated",
+    "tint": [
+      0.93,
+      0.3,
+      1.37
+    ]
+  },
+  {
+    "key": "Dyed",
+    "label": "Dyed Bag",
+    "instance": "MI_MoneyBag_PD3_Dye",
+    "tint": [
+      1.65,
+      0.13,
+      0.19
+    ]
+  },
+  {
+    "key": "Blue",
+    "label": "Blue Bag",
+    "instance": "MI_MoneyBag_PD3_Blue",
+    "tint": [
+      0.24,
+      0.65,
+      1.85
+    ]
+  },
+  {
+    "key": "Orange",
+    "label": "Orange Bag",
+    "instance": "MI_MoneyBag_PD3_Orange",
+    "tint": [
+      2.35,
+      0.64,
+      0.09
+    ]
+  },
+  {
+    "key": "Yellow",
+    "label": "Yellow Bag",
+    "instance": "MI_MoneyBag_PD3_Yellow",
+    "tint": [
+      2.05,
+      1.74,
+      0.14
+    ]
+  },
+  {
+    "key": "Thermite",
+    "label": "Thermite Bag",
+    "instance": "MI_MoneyBag_PD3_Thermite",
+    "tint": [
+      1.0,
+      0.19,
+      0.06
+    ]
+  },
+  {
+    "key": "Degrading",
+    "label": "Degrading Bag",
+    "instance": "MI_DegradingBag_PD3",
+    "tint": [
+      0.69,
+      0.64,
+      0.56
+    ]
+  }
+]
+
